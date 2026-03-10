@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🔥 Hot Wheels Vault</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg:#0a0a0b;
+    --surface:#111114;
+    --surface2:#1a1a1f;
+    --border:rgba(255,255,255,0.07);
+    --red:#e8181b;
+    --red-glow:rgba(232,24,27,0.35);
+    --gold:#f5c842;
+    --gold-glow:rgba(245,200,66,0.3);
+    --text:#f0eff0;
+    --muted:#6b6b72;
+    --radius:14px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:9999;opacity:0.6;}
+
+  header{position:sticky;top:0;z-index:100;background:rgba(10,10,11,0.88);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between;}
+  .logo{display:flex;align-items:center;gap:10px;}
+  .logo-flame{font-size:22px;animation:flicker 2s ease-in-out infinite alternate;}
+  @keyframes flicker{0%{filter:drop-shadow(0 0 6px #ff6b00);}50%{filter:drop-shadow(0 0 14px #ff3300);}100%{filter:drop-shadow(0 0 8px #ff9900);}}
+  .logo-text{font-family:'Bebas Neue',cursive;font-size:26px;letter-spacing:3px;background:linear-gradient(90deg,#e8181b,#f5c842);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .header-right{display:flex;align-items:center;gap:12px;}
+  .stat-pill{background:var(--surface2);border:1px solid var(--border);border-radius:999px;padding:5px 14px;font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);letter-spacing:1px;}
+  .stat-pill span{color:var(--gold);font-weight:700;}
+  .btn-add{background:var(--red);color:white;border:none;border-radius:10px;padding:9px 20px;font-family:'Barlow Condensed',sans-serif;font-size:14px;font-weight:700;letter-spacing:1.5px;cursor:pointer;transition:all 0.2s;box-shadow:0 4px 20px var(--red-glow);text-transform:uppercase;}
+  .btn-add:hover{transform:translateY(-2px);box-shadow:0 6px 28px var(--red-glow);}
+  .btn-add:active{transform:translateY(0);}
+
+  main{max-width:1400px;margin:0 auto;padding:32px 24px 60px;}
+
+  .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-bottom:36px;}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;}
+  .stat-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+  .stat-card.red::after{background:linear-gradient(90deg,var(--red),transparent);}
+  .stat-card.gold::after{background:linear-gradient(90deg,var(--gold),transparent);}
+  .stat-card.blue::after{background:linear-gradient(90deg,#4fc3f7,transparent);}
+  .stat-card.green::after{background:linear-gradient(90deg,#69f0ae,transparent);}
+  .stat-card.purple::after{background:linear-gradient(90deg,#ce93d8,transparent);}
+  .stat-label{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;font-family:'Barlow Condensed',sans-serif;}
+  .stat-value{font-family:'Bebas Neue',cursive;font-size:36px;line-height:1;letter-spacing:1px;}
+  .stat-card.red .stat-value{color:var(--red);}
+  .stat-card.gold .stat-value{color:var(--gold);}
+  .stat-card.blue .stat-value{color:#4fc3f7;}
+  .stat-card.green .stat-value{color:#69f0ae;}
+  .stat-card.purple .stat-value{color:#ce93d8;font-size:24px;}
+
+  .controls{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px;align-items:center;}
+  .search-wrap{position:relative;flex:1;min-width:200px;}
+  .search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:15px;pointer-events:none;}
+  .search-input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:11px 16px 11px 40px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;}
+  .search-input:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-glow);}
+  .search-input::placeholder{color:var(--muted);}
+  .filter-chips{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:7px 16px;font-size:12px;font-family:'Barlow Condensed',sans-serif;letter-spacing:1px;text-transform:uppercase;cursor:pointer;transition:all 0.2s;color:var(--muted);}
+  .chip:hover,.chip.active{background:var(--red);border-color:var(--red);color:white;box-shadow:0 2px 12px var(--red-glow);}
+
+  .grid-section-title{font-family:'Barlow Condensed',sans-serif;font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-bottom:18px;}
+  .collection-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;}
+
+  .car-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.3s,border-color 0.3s;animation:cardIn 0.4s ease backwards;}
+  .car-card:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(232,24,27,0.4);box-shadow:0 16px 40px rgba(0,0,0,0.6),0 0 0 1px rgba(232,24,27,0.2);}
+  @keyframes cardIn{from{opacity:0;transform:translateY(20px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+  .card-img-wrap{position:relative;height:180px;background:var(--surface2);overflow:hidden;}
+  .card-img{width:100%;height:100%;object-fit:cover;transition:transform 0.5s ease;}
+  .car-card:hover .card-img{transform:scale(1.08);}
+  .card-no-img{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--muted);}
+  .card-no-img svg{opacity:0.3;}
+  .no-img-text{font-size:11px;letter-spacing:1px;text-transform:uppercase;font-family:'Barlow Condensed',sans-serif;opacity:0.5;}
+  .card-badge{position:absolute;top:10px;right:10px;border-radius:6px;padding:3px 9px;font-family:'Barlow Condensed',sans-serif;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;}
+  .badge-mib{background:var(--gold);color:#000;box-shadow:0 2px 10px var(--gold-glow);}
+  .badge-loose{background:rgba(79,195,247,0.15);border:1px solid rgba(79,195,247,0.4);color:#4fc3f7;}
+  .badge-damaged{background:rgba(255,100,100,0.15);border:1px solid rgba(255,100,100,0.4);color:#ff6464;}
+  .card-overlay{position:absolute;bottom:0;left:0;right:0;height:70px;background:linear-gradient(transparent,rgba(0,0,0,0.85));}
+  .card-body{padding:14px 16px 16px;}
+  .card-name{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:16px;letter-spacing:0.5px;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .card-meta{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--muted);font-family:'Barlow Condensed',sans-serif;letter-spacing:0.5px;}
+  .card-series{background:rgba(255,255,255,0.06);border-radius:4px;padding:2px 7px;font-size:11px;color:#8a8a95;max-width:130px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .color-dot{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,0.2);flex-shrink:0;}
+
+  .empty-state{grid-column:1/-1;text-align:center;padding:80px 20px;}
+  .empty-icon{font-size:64px;margin-bottom:16px;display:block;animation:bounce 2s ease-in-out infinite;}
+  @keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-12px);}}
+  .empty-title{font-family:'Bebas Neue',cursive;font-size:32px;letter-spacing:3px;color:var(--muted);margin-bottom:8px;}
+  .empty-sub{color:var(--muted);font-size:14px;opacity:0.6;}
+
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);z-index:200;display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity 0.3s ease;}
+  .overlay.open{opacity:1;pointer-events:all;}
+  .modal{background:var(--surface);border:1px solid rgba(255,255,255,0.1);border-radius:20px;padding:32px;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;transform:translateY(30px) scale(0.97);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+  .overlay.open .modal{transform:translateY(0) scale(1);}
+  .modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;}
+  .modal-title{font-family:'Bebas Neue',cursive;font-size:28px;letter-spacing:2px;background:linear-gradient(90deg,#e8181b,#f5c842);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .btn-close{width:36px;height:36px;background:var(--surface2);border:1px solid var(--border);border-radius:8px;color:var(--muted);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;flex-shrink:0;}
+  .btn-close:hover{background:rgba(232,24,27,0.15);border-color:var(--red);color:var(--red);}
+
+  .photo-upload-area{border:2px dashed rgba(255,255,255,0.12);border-radius:12px;padding:28px;text-align:center;cursor:pointer;transition:all 0.25s;margin-bottom:22px;position:relative;overflow:hidden;background:var(--surface2);}
+  .photo-upload-area:hover{border-color:var(--red);background:rgba(232,24,27,0.05);}
+  .photo-upload-area.has-image{border-style:solid;border-color:var(--red);padding:0;height:200px;}
+  .photo-preview{width:100%;height:100%;object-fit:cover;border-radius:10px;display:none;}
+  .photo-upload-area.has-image .photo-preview{display:block;}
+  .photo-upload-area.has-image .upload-placeholder{display:none;}
+  .upload-icon{font-size:36px;margin-bottom:8px;display:block;}
+  .upload-text{font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1px;color:var(--muted);text-transform:uppercase;}
+  .upload-sub{font-size:11px;color:var(--muted);margin-top:4px;opacity:0.6;}
+  #fileInput{display:none;}
+  .remove-photo-btn{position:absolute;top:8px;right:8px;background:rgba(0,0,0,0.7);border:1px solid rgba(255,255,255,0.2);border-radius:6px;color:white;width:28px;height:28px;cursor:pointer;font-size:14px;display:none;align-items:center;justify-content:center;transition:all 0.2s;z-index:2;}
+  .photo-upload-area.has-image .remove-photo-btn{display:flex;}
+  .remove-photo-btn:hover{background:var(--red);border-color:var(--red);}
+
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+  .form-group{margin-bottom:16px;}
+  .form-group.full{grid-column:1/-1;}
+  label{display:flex;align-items:center;gap:6px;font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+  input,select,textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;color:var(--text);font-family:'Barlow',sans-serif;font-size:14px;outline:none;transition:border-color 0.2s,box-shadow 0.2s;-webkit-appearance:none;appearance:none;}
+  select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b72' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;}
+  select option{background:#1a1a1f;}
+  input:focus,select:focus,textarea:focus{border-color:var(--red);box-shadow:0 0 0 3px var(--red-glow);}
+  input[type="date"]{color-scheme:dark;}
+  textarea{resize:vertical;min-height:80px;}
+
+  .input-prefix-wrap{position:relative;display:flex;align-items:center;}
+  .input-prefix{position:absolute;left:14px;font-family:'Barlow Condensed',sans-serif;font-size:15px;font-weight:600;color:var(--gold);pointer-events:none;z-index:1;}
+  .input-prefix-wrap input{padding-left:28px;}
+
+  .color-input-wrap{display:flex;align-items:center;gap:8px;}
+  .color-picker{width:38px!important;height:38px!important;padding:3px!important;cursor:pointer;border-radius:8px!important;flex-shrink:0;background:var(--surface2);border:1px solid var(--border);}
+  .color-name-input{flex:1;}
+
+  .info-btn{background:none;border:1px solid rgba(255,255,255,0.15);border-radius:50%;width:16px;height:16px;color:var(--muted);font-size:9px;cursor:default;display:inline-flex;align-items:center;justify-content:center;position:relative;flex-shrink:0;font-family:'Barlow Condensed',sans-serif;font-weight:700;transition:all 0.2s;line-height:1;}
+  .info-btn:hover{border-color:var(--gold);color:var(--gold);}
+  .info-btn .tooltip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%);background:#1c1c24;border:1px solid rgba(245,200,66,0.2);border-radius:10px;padding:10px 14px;font-size:12px;font-family:'Barlow',sans-serif;letter-spacing:0;text-transform:none;color:#b0b0be;width:230px;line-height:1.55;white-space:normal;pointer-events:none;opacity:0;transition:opacity 0.2s;z-index:400;box-shadow:0 8px 24px rgba(0,0,0,0.6);font-weight:400;}
+  .info-btn .tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1c1c24;}
+  .info-btn:hover .tooltip{opacity:1;}
+
+  .other-series-wrap{margin-top:10px;display:none;}
+  .other-series-wrap.visible{display:block;}
+
+  .btn-submit{width:100%;background:linear-gradient(135deg,var(--red),#c0141a);border:none;border-radius:12px;padding:15px;color:white;font-family:'Bebas Neue',cursive;font-size:18px;letter-spacing:3px;cursor:pointer;margin-top:8px;transition:all 0.2s;box-shadow:0 4px 20px var(--red-glow);}
+  .btn-submit:hover{transform:translateY(-2px);box-shadow:0 8px 30px var(--red-glow);}
+
+  .detail-modal{background:var(--surface);border:1px solid rgba(255,255,255,0.1);border-radius:20px;width:100%;max-width:640px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;transform:translateY(30px) scale(0.97);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);}
+  .overlay.open .detail-modal{transform:translateY(0) scale(1);}
+  .detail-img-wrap{position:relative;height:260px;background:var(--surface2);flex-shrink:0;}
+  .detail-img{width:100%;height:100%;object-fit:cover;}
+  .detail-no-img{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:60px;opacity:0.2;}
+  .detail-img-gradient{position:absolute;bottom:0;left:0;right:0;height:120px;background:linear-gradient(transparent,var(--surface));}
+  .detail-badge{position:absolute;top:16px;right:16px;border-radius:8px;padding:5px 12px;font-family:'Barlow Condensed',sans-serif;font-size:12px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;}
+  .detail-content{padding:24px 28px 28px;overflow-y:auto;flex:1;scrollbar-width:thin;scrollbar-color:var(--border) transparent;}
+  .detail-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;gap:12px;}
+  .detail-name{font-family:'Bebas Neue',cursive;font-size:34px;letter-spacing:2px;line-height:1;background:linear-gradient(90deg,#fff,#aaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+  .detail-series-tag{font-family:'Barlow Condensed',sans-serif;font-size:13px;color:var(--muted);letter-spacing:1px;margin-top:4px;}
+  .detail-actions{display:flex;gap:8px;flex-shrink:0;}
+  .btn-icon{width:38px;height:38px;background:var(--surface2);border:1px solid var(--border);border-radius:9px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;transition:all 0.2s;color:var(--muted);}
+  .btn-icon.delete:hover{background:rgba(232,24,27,0.15);border-color:var(--red);color:var(--red);}
+  .btn-icon.edit:hover{background:rgba(245,200,66,0.1);border-color:var(--gold);color:var(--gold);}
+  .detail-specs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+  .spec-item{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px 16px;}
+  .spec-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-family:'Barlow Condensed',sans-serif;margin-bottom:5px;}
+  .spec-value{font-family:'Barlow Condensed',sans-serif;font-size:16px;font-weight:600;display:flex;align-items:center;gap:7px;}
+  .detail-notes{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:14px 16px;margin-top:4px;}
+  .notes-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);font-family:'Barlow Condensed',sans-serif;margin-bottom:6px;}
+  .notes-text{font-size:14px;color:#9a9aa0;line-height:1.6;}
+
+  footer{text-align:center;padding:32px 20px 40px;font-family:'Barlow Condensed',sans-serif;font-size:13px;letter-spacing:1.5px;color:var(--muted);border-top:1px solid var(--border);}
+  footer .heart{color:var(--red);display:inline-block;animation:heartbeat 1.4s ease-in-out infinite;}
+  @keyframes heartbeat{0%,100%{transform:scale(1);}14%{transform:scale(1.3);}28%{transform:scale(1);}42%{transform:scale(1.2);}70%{transform:scale(1);}}
+  footer .beta-tag{display:inline-block;margin-top:10px;background:rgba(232,24,27,0.1);border:1px solid rgba(232,24,27,0.2);border-radius:6px;padding:4px 12px;font-size:11px;letter-spacing:1px;color:rgba(240,239,240,0.4);}
+
+  .toast{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--surface2);border:1px solid rgba(245,200,66,0.3);border-radius:10px;padding:12px 22px;font-family:'Barlow Condensed',sans-serif;font-size:14px;letter-spacing:1px;color:var(--gold);z-index:500;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);pointer-events:none;white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  ::-webkit-scrollbar{width:6px;height:6px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+
+  @media(max-width:600px){
+    header{padding:0 16px;}
+    main{padding:20px 16px 50px;}
+    .collection-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px;}
+    .card-img-wrap{height:140px;}
+    .form-row{grid-template-columns:1fr;}
+    .modal{padding:24px 18px;}
+    .stat-pill{display:none;}
+    .detail-specs{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <span class="logo-flame">🔥</span>
+    <span class="logo-text">Hot Wheels Vault</span>
+  </div>
+  <div class="header-right">
+    <div class="stat-pill">Total: <span id="headerCount">0</span></div>
+    <button class="btn-add" onclick="openAddModal()">+ Add Car</button>
+  </div>
+</header>
+
+<main>
+  <div class="stats-row">
+    <div class="stat-card red">
+      <div class="stat-label">Total Cars</div>
+      <div class="stat-value" id="statTotal">0</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="stat-label">Mint in Box</div>
+      <div class="stat-value" id="statMIB">0</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-label">Loose</div>
+      <div class="stat-value" id="statLoose">0</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-label">Series</div>
+      <div class="stat-value" id="statSeries">0</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-label">Collection Value</div>
+      <div class="stat-value" id="statValue">₹0</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Search cars…" oninput="renderGrid()"/>
+    </div>
+    <div class="filter-chips">
+      <div class="chip active" onclick="setFilter('all',this)">All</div>
+      <div class="chip" onclick="setFilter('Mint in Box',this)">MIB ⭐</div>
+      <div class="chip" onclick="setFilter('Loose',this)">Loose</div>
+      <div class="chip" onclick="setFilter('Damaged',this)">Damaged</div>
+    </div>
+  </div>
+
+  <div class="grid-section-title" id="gridTitle">All Cars</div>
+  <div class="collection-grid" id="collectionGrid"></div>
+</main>
+
+<footer>
+  Made with <span class="heart">❤️</span>
+  <div class="beta-tag">You're Using a Beta Version For This and Some Feature May Not Work Correctly.</div>
+</footer>
+
+<div class="overlay" id="addOverlay" onclick="handleOverlayClick(event,'addOverlay')">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Add New Car</div>
+      <button class="btn-close" onclick="closeAddModal()">✕</button>
+    </div>
+
+    <div class="photo-upload-area" id="photoUploadArea" onclick="triggerFileInput()">
+      <div class="upload-placeholder">
+        <span class="upload-icon">📸</span>
+        <div class="upload-text">Upload Photo</div>
+        <div class="upload-sub">JPG, PNG, WEBP · Click to browse</div>
+      </div>
+      <img class="photo-preview" id="photoPreview" src="" alt="preview"/>
+      <button class="remove-photo-btn" onclick="removePhoto(event)">✕</button>
+    </div>
+    <input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(event)"/>
+
+    <div class="form-row">
+      <div class="form-group full">
+        <label>Car Name *</label>
+        <input type="text" id="carName" placeholder="e.g. Deora III"/>
+      </div>
+
+      <div class="form-group full">
+        <label>Series / Line</label>
+        <select id="carSeries" onchange="handleSeriesChange()">
+          <option value="">— Select Series —</option>
+          <option value="Mainline">Mainline</option>
+          <option value="Premium">Premium</option>
+          <option value="Super Treasure Hunt">Super Treasure Hunt (STH)</option>
+          <option value="Treasure Hunt">Treasure Hunt (TH)</option>
+          <option value="Car Culture">Car Culture</option>
+          <option value="Pop Culture">Pop Culture</option>
+          <option value="HW Race Day">HW Race Day</option>
+          <option value="Retro Entertainment">Retro Entertainment</option>
+          <option value="Other">Other…</option>
+        </select>
+        <div class="other-series-wrap" id="otherSeriesWrap">
+          <input type="text" id="carSeriesOther" placeholder="Type your series name…"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>
+          Year
+          <span class="info-btn">i
+            <span class="tooltip">Choose the manufactured or export year & date printed on the back of your Hot Wheels card.</span>
+          </span>
+        </label>
+        <input type="number" id="carYear" placeholder="e.g. 2024" min="1968" max="2099"/>
+      </div>
+
+      <div class="form-group">
+        <label>Condition</label>
+        <select id="carCondition">
+          <option value="Mint in Box">Mint in Box (MIB) ⭐</option>
+          <option value="Loose" selected>Loose</option>
+          <option value="Damaged">Damaged</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Acquired Date</label>
+        <input type="date" id="carAcquiredDate"/>
+      </div>
+
+      <div class="form-group">
+        <label>Purchase Price</label>
+        <div class="input-prefix-wrap">
+          <span class="input-prefix">₹</span>
+          <input type="number" id="carPrice" placeholder="0.00" min="0" step="0.01"/>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Color</label>
+        <div class="color-input-wrap">
+          <input type="color" class="color-picker" id="colorPicker" value="#e8181b"/>
+          <input type="text" class="color-name-input" id="carColor" placeholder="e.g. Flame Red"/>
+        </div>
+      </div>
+
+      <div class="form-group full">
+        <label>Notes</label>
+        <textarea id="carNotes" placeholder="Any special notes about this car…"></textarea>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="saveCar()">ADD TO VAULT</button>
+  </div>
+</div>
+
+<div class="overlay" id="detailOverlay" onclick="handleOverlayClick(event,'detailOverlay')">
+  <div class="detail-modal">
+    <div class="detail-img-wrap">
+      <div class="detail-no-img" id="detailNoImg">🚗</div>
+      <img class="detail-img" id="detailImg" src="" alt="" style="display:none"/>
+      <div class="detail-img-gradient"></div>
+      <div class="detail-badge" id="detailBadge"></div>
+    </div>
+    <div class="detail-content">
+      <div class="detail-header">
+        <div>
+          <div class="detail-name" id="detailName"></div>
+          <div class="detail-series-tag" id="detailSeriesTag"></div>
+        </div>
+        <div class="detail-actions">
+          <button class="btn-icon edit" onclick="editCar()">✏️</button>
+          <button class="btn-icon delete" onclick="deleteCar()">🗑️</button>
+          <button class="btn-icon" onclick="closeDetailModal()">✕</button>
+        </div>
+      </div>
+      <div class="detail-specs">
+        <div class="spec-item">
+          <div class="spec-label">Year</div>
+          <div class="spec-value" id="detailYear">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Condition</div>
+          <div class="spec-value" id="detailCondition">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Color</div>
+          <div class="spec-value" id="detailColor">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Series</div>
+          <div class="spec-value" id="detailSeriesSpec">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Acquired Date</div>
+          <div class="spec-value" id="detailAcquired">—</div>
+        </div>
+        <div class="spec-item">
+          <div class="spec-label">Purchase Price</div>
+          <div class="spec-value" id="detailPrice">—</div>
+        </div>
+      </div>
+      <div class="detail-notes" id="detailNotesWrap" style="display:none">
+        <div class="notes-label">Notes</div>
+        <div class="notes-text" id="detailNotes"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let cars = JSON.parse(localStorage.getItem('hwv_cars') || '[]');
+  let currentFilter = 'all';
+  let editingId = null;
+  let currentDetailId = null;
+  let currentPhotoB64 = null;
+
+  const knownSeries = ['Mainline','Premium','Super Treasure Hunt','Treasure Hunt','Car Culture','Pop Culture','HW Race Day','Retro Entertainment'];
+
+  function saveToDB() {
+    try { localStorage.setItem('hwv_cars', JSON.stringify(cars)); }
+    catch(e) { showToast('⚠️ Storage full! Try removing some photos.'); }
+  }
+
+  function updateStats() {
+    const total = cars.length;
+    const mib = cars.filter(c => c.condition === 'Mint in Box').length;
+    const loose = cars.filter(c => c.condition === 'Loose').length;
+    const seriesSet = new Set(cars.map(c => c.series).filter(Boolean));
+    const totalValue = cars.reduce((s, c) => s + (parseFloat(c.price) || 0), 0);
+    document.getElementById('statTotal').textContent = total;
+    document.getElementById('headerCount').textContent = total;
+    document.getElementById('statMIB').textContent = mib;
+    document.getElementById('statLoose').textContent = loose;
+    document.getElementById('statSeries').textContent = seriesSet.size;
+    document.getElementById('statValue').textContent = totalValue > 0 ? '₹' + totalValue.toLocaleString('en-IN') : '₹0';
+  }
+
+  function setFilter(val, el) {
+    currentFilter = val;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    renderGrid();
+  }
+
+  function handleSeriesChange() {
+    const val = document.getElementById('carSeries').value;
+    const wrap = document.getElementById('otherSeriesWrap');
+    if (val === 'Other') {
+      wrap.classList.add('visible');
+      document.getElementById('carSeriesOther').focus();
+    } else {
+      wrap.classList.remove('visible');
+      document.getElementById('carSeriesOther').value = '';
+    }
+  }
+
+  function getSeriesValue() {
+    const sel = document.getElementById('carSeries').value;
+    if (sel === 'Other') return document.getElementById('carSeriesOther').value.trim() || 'Other';
+    return sel;
+  }
+
+  function renderGrid() {
+    const query = document.getElementById('searchInput').value.toLowerCase().trim();
+    const filtered = cars.filter(c => {
+      const mf = currentFilter === 'all' || c.condition === currentFilter;
+      const ms = !query || c.name.toLowerCase().includes(query) || (c.series||'').toLowerCase().includes(query) || (c.year||'').toString().includes(query);
+      return mf && ms;
+    });
+
+    const grid = document.getElementById('collectionGrid');
+    document.getElementById('gridTitle').textContent = `${filtered.length} car${filtered.length !== 1 ? 's' : ''} ${currentFilter !== 'all' ? '· ' + currentFilter : ''}`;
+
+    if (filtered.length === 0) {
+      grid.innerHTML = `<div class="empty-state">
+        <span class="empty-icon">🏎️</span>
+        <div class="empty-title">${cars.length === 0 ? 'Vault is Empty' : 'No Matches'}</div>
+        <div class="empty-sub">${cars.length === 0 ? 'Add your first Hot Wheel to get started!' : 'Try a different search or filter'}</div>
+      </div>`;
+      return;
+    }
+
+    grid.innerHTML = filtered.map((car, i) => {
+      const bc = car.condition === 'Mint in Box' ? 'badge-mib' : car.condition === 'Loose' ? 'badge-loose' : 'badge-damaged';
+      const bt = car.condition === 'Mint in Box' ? 'MIB' : car.condition === 'Loose' ? 'LOOSE' : 'DMG';
+      const imgHtml = car.photo
+        ? `<img class="card-img" src="${car.photo}" alt="${car.name}" loading="lazy"/>`
+        : `<div class="card-no-img">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <rect x="2" y="7" width="20" height="10" rx="3"/><circle cx="7" cy="17" r="2"/><circle cx="17" cy="17" r="2"/>
+              <path d="M5 7l2-3h10l2 3"/>
+            </svg>
+            <div class="no-img-text">No Photo</div>
+          </div>`;
+      return `<div class="car-card" style="animation-delay:${i * 0.05}s" onclick="openDetail('${car.id}')">
+        <div class="card-img-wrap">
+          ${imgHtml}
+          <div class="card-badge ${bc}">${bt}</div>
+          <div class="card-overlay"></div>
+        </div>
+        <div class="card-body">
+          <div class="card-name">${car.name}</div>
+          <div class="card-meta">
+            <div class="card-series">${car.series || 'Unknown Series'}</div>
+            <div style="display:flex;align-items:center;gap:5px">
+              <span style="font-size:11px;color:var(--muted)">${car.year || ''}</span>
+              ${car.colorHex ? `<div class="color-dot" style="background:${car.colorHex}"></div>` : ''}
+            </div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openAddModal(prefill = null) {
+    editingId = prefill ? prefill.id : null;
+    document.getElementById('modalTitle').textContent = prefill ? 'Edit Car' : 'Add New Car';
+    document.getElementById('submitBtn').textContent = prefill ? 'SAVE CHANGES' : 'ADD TO VAULT';
+    document.getElementById('carName').value = prefill?.name || '';
+    document.getElementById('carYear').value = prefill?.year || '';
+    document.getElementById('carColor').value = prefill?.color || '';
+    document.getElementById('colorPicker').value = prefill?.colorHex || '#e8181b';
+    document.getElementById('carCondition').value = prefill?.condition || 'Loose';
+    document.getElementById('carNotes').value = prefill?.notes || '';
+    document.getElementById('carAcquiredDate').value = prefill?.acquiredDate || '';
+    document.getElementById('carPrice').value = prefill?.price || '';
+
+    if (prefill?.series && !knownSeries.includes(prefill.series)) {
+      document.getElementById('carSeries').value = 'Other';
+      document.getElementById('carSeriesOther').value = prefill.series;
+      document.getElementById('otherSeriesWrap').classList.add('visible');
+    } else {
+      document.getElementById('carSeries').value = prefill?.series || '';
+      document.getElementById('carSeriesOther').value = '';
+      document.getElementById('otherSeriesWrap').classList.remove('visible');
+    }
+
+    currentPhotoB64 = prefill?.photo || null;
+    if (currentPhotoB64) {
+      document.getElementById('photoPreview').src = currentPhotoB64;
+      document.getElementById('photoUploadArea').classList.add('has-image');
+    } else {
+      document.getElementById('photoPreview').src = '';
+      document.getElementById('photoUploadArea').classList.remove('has-image');
+    }
+    document.getElementById('addOverlay').classList.add('open');
+  }
+
+  function closeAddModal() {
+    document.getElementById('addOverlay').classList.remove('open');
+    editingId = null;
+    currentPhotoB64 = null;
+  }
+
+  function triggerFileInput() { document.getElementById('fileInput').click(); }
+
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) { showToast('⚠️ Image too large (max 5MB)'); return; }
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentPhotoB64 = ev.target.result;
+      document.getElementById('photoPreview').src = currentPhotoB64;
+      document.getElementById('photoUploadArea').classList.add('has-image');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  }
+
+  function removePhoto(e) {
+    e.stopPropagation();
+    currentPhotoB64 = null;
+    document.getElementById('photoPreview').src = '';
+    document.getElementById('photoUploadArea').classList.remove('has-image');
+  }
+
+  function saveCar() {
+    const name = document.getElementById('carName').value.trim();
+    if (!name) { showToast('⚠️ Car name is required!'); document.getElementById('carName').focus(); return; }
+
+    const car = {
+      id: editingId || 'hw_' + Date.now(),
+      name,
+      series: getSeriesValue(),
+      year: document.getElementById('carYear').value.trim(),
+      color: document.getElementById('carColor').value.trim(),
+      colorHex: document.getElementById('colorPicker').value,
+      condition: document.getElementById('carCondition').value,
+      acquiredDate: document.getElementById('carAcquiredDate').value,
+      price: document.getElementById('carPrice').value.trim(),
+      notes: document.getElementById('carNotes').value.trim(),
+      photo: currentPhotoB64,
+      addedAt: editingId ? cars.find(c => c.id === editingId)?.addedAt : new Date().toISOString()
+    };
+
+    if (editingId) {
+      cars[cars.findIndex(c => c.id === editingId)] = car;
+      showToast('✅ Car updated!');
+    } else {
+      cars.unshift(car);
+      showToast('🔥 Added to Vault!');
+    }
+
+    saveToDB();
+    updateStats();
+    renderGrid();
+    closeAddModal();
+  }
+
+  function openDetail(id) {
+    const car = cars.find(c => c.id === id);
+    if (!car) return;
+    currentDetailId = id;
+
+    if (car.photo) {
+      document.getElementById('detailImg').src = car.photo;
+      document.getElementById('detailImg').style.display = 'block';
+      document.getElementById('detailNoImg').style.display = 'none';
+    } else {
+      document.getElementById('detailImg').style.display = 'none';
+      document.getElementById('detailNoImg').style.display = 'flex';
+    }
+
+    const badge = document.getElementById('detailBadge');
+    badge.textContent = car.condition;
+    badge.className = 'detail-badge ' + (car.condition === 'Mint in Box' ? 'badge-mib' : car.condition === 'Loose' ? 'badge-loose' : 'badge-damaged');
+
+    document.getElementById('detailName').textContent = car.name;
+    document.getElementById('detailSeriesTag').textContent = car.series || 'Unknown Series';
+    document.getElementById('detailSeriesSpec').textContent = car.series || '—';
+    document.getElementById('detailYear').textContent = car.year || '—';
+    document.getElementById('detailCondition').textContent = car.condition;
+    document.getElementById('detailColor').innerHTML = `${car.colorHex ? `<div class="color-dot" style="background:${car.colorHex};width:14px;height:14px"></div>` : ''}${car.color || '—'}`;
+    document.getElementById('detailAcquired').textContent = car.acquiredDate
+      ? new Date(car.acquiredDate + 'T00:00:00').toLocaleDateString('en-IN', {day:'numeric', month:'short', year:'numeric'})
+      : '—';
+    document.getElementById('detailPrice').textContent = car.price ? '₹' + parseFloat(car.price).toLocaleString('en-IN') : '—';
+
+    if (car.notes) {
+      document.getElementById('detailNotes').textContent = car.notes;
+      document.getElementById('detailNotesWrap').style.display = 'block';
+    } else {
+      document.getElementById('detailNotesWrap').style.display = 'none';
+    }
+
+    document.getElementById('detailOverlay').classList.add('open');
+  }
+
+  function closeDetailModal() {
+    document.getElementById('detailOverlay').classList.remove('open');
+    currentDetailId = null;
+  }
+
+  function editCar() {
+    const car = cars.find(c => c.id === currentDetailId);
+    closeDetailModal();
+    setTimeout(() => openAddModal(car), 250);
+  }
+
+  function deleteCar() {
+    if (!confirm('Remove this car from the Vault?')) return;
+    cars = cars.filter(c => c.id !== currentDetailId);
+    saveToDB();
+    updateStats();
+    renderGrid();
+    closeDetailModal();
+    showToast('🗑️ Car removed');
+  }
+
+  function handleOverlayClick(e, id) {
+    if (e.target.id === id) {
+      if (id === 'addOverlay') closeAddModal();
+      else closeDetailModal();
+    }
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeAddModal(); closeDetailModal(); }
+  });
+
+  updateStats();
+  renderGrid();
+</script>
+</body>
+</html>
